@@ -6,155 +6,183 @@ function collectErrors(page) {
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
 }
-
-/** Wait for the loader to lift and the scroll scenes to be ready. */
-async function ready(page) {
-  await expect(page.locator('.loader')).toHaveCount(0, { timeout: 8_000 });
-  await expect(page.locator('[data-scene="hero"]')).toHaveClass(/scene--ready/);
-}
+const scrollTo = (page, selector) =>
+  page.evaluate((s) => window.scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY, behavior: 'instant' }), selector);
+const shadow = (page, name) => page.locator(`[data-model="${name}"] [data-shadow]`).getAttribute('d');
+const shown = (page) => page.locator('[data-model="approach"] [data-solid]').evaluateAll((all) => all.filter((g) => g.style.visibility !== 'hidden').length);
 
 test.describe('layout', () => {
   for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
-    test(`no horizontal overflow or console errors at ${width}px`, async ({ browser }) => {
-      const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-      const page = await ctx.newPage();
+    test(`no sideways overflow, clipped text or errors at ${width}px`, async ({ page }) => {
       const errors = collectErrors(page);
+      await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      await ready(page);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      const outside = await page.evaluate(() =>
+        [...document.querySelectorAll('h1 span, h2, h3, p, a, li, dt, dd, button')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width > 1 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.skip-link') && (r.left < -1 || r.right > innerWidth + 1);
+        }).map((e) => e.textContent.trim().slice(0, 40)));
+      expect(outside).toEqual([]);
+      // the first sentence of the headline stays on one line
+      const lines = await page.locator('h1 span').first().evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+      expect(lines).toBe(1);
       expect(errors).toEqual([]);
-      await ctx.close();
     });
   }
-});
-
-test.describe('loader', () => {
-  test('shows the KARVON lockup, then lifts into the headline', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveClass(/is-loading|is-leaving/);
-    await expect(page.locator('.loader__word')).toHaveText('KARVON.STUDIO');
-    await ready(page);
-    await expect(page.locator('html')).not.toHaveClass(/is-loading/);
-    await expect(page.locator('#hero-title')).toBeVisible();
-    await expect(page.locator('.cine__l1')).toHaveCSS('opacity', '1', { timeout: 4_000 });
-  });
-});
-
-test.describe('content and links', () => {
-  test('no navigation bar, no section labels, no placeholders', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('header.nav, .nav__list, .section__index')).toHaveCount(0);
-    const text = await page.locator('body').innerText();
-    expect(text).not.toMatch(/coming soon|placeholder|lorem|TODO/i);
-  });
-
-  test('every in-page link points at an element that exists', async ({ page }) => {
-    await page.goto('/');
-    const missing = await page.evaluate(() =>
-      [...document.querySelectorAll('a[href^="#"]')]
-        .map((a) => a.getAttribute('href'))
-        .filter((h) => h.length > 1 && !document.querySelector(h)),
-    );
-    expect(missing).toEqual([]);
-  });
-
-  test('contact email is live', async ({ page }) => {
-    await page.goto('/');
-    const mail = page.locator('.contact__actions a[href^="mailto:"]');
-    await expect(mail).toContainText('hello.karvon.studio@gmail.com');
-    await expect(mail).toHaveAttribute('href', 'mailto:hello.karvon.studio@gmail.com');
-    await expect(page.locator('.footer a[href="mailto:hello.karvon.studio@gmail.com"]')).toHaveCount(1);
-  });
-
-  test('ACEIIIT links use the verified URLs and open safely', async ({ page }) => {
-    await page.goto('/');
-    // includeHidden: in the cinematic scroll these links fade in only when their scene plays
-    const primary = page.getByRole('link', { name: /Visit ACEIIIT/, includeHidden: true });
-    await expect(primary).toHaveAttribute('href', 'https://aceiiit.in');
-    await expect(primary).toHaveAttribute('rel', /noopener/);
-    await expect(page.getByRole('link', { name: /Open the mock portal/, includeHidden: true })).toHaveAttribute('href', 'https://mock.aceiiit.in');
-  });
-
-  test('every product logo loads', async ({ page }) => {
-    await page.goto('/');
-    const imgs = page.locator('.product__logo img');
-    await expect(imgs).toHaveCount(2);
-    await expect.poll(() => imgs.evaluateAll((all) => all.every((i) => i.complete && i.naturalWidth > 0)), { timeout: 8_000 }).toBe(true);
-  });
-
-  test('Artora links to its live shop and opens safely', async ({ page }) => {
-    await page.goto('/');
-    const link = page.getByRole('link', { name: /Visit Artora/, includeHidden: true });
-    await expect(link).toHaveAttribute('href', 'https://artorabyjune.vercel.app');
-    await expect(link).toHaveAttribute('rel', /noopener/);
-  });
-
-  test('a single h1 and no empty links', async ({ page }) => {
-    await page.goto('/');
-    expect(await page.locator('h1').count()).toBe(1);
-    const empty = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => !a.getAttribute('href') || (!a.textContent.trim() && !a.getAttribute('aria-label'))).length);
-    expect(empty).toBe(0);
-  });
-
-  test('the footer is a single thin line', async ({ page }) => {
-    await page.goto('/');
-    const h = await page.locator('.footer').evaluate((f) => f.getBoundingClientRect().height);
-    expect(h).toBeLessThan(90);
-  });
-
-  test('sharing metadata is present', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+og-image\.png$/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
-    for (const path of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og-image.png', 'site.webmanifest']) {
-      const res = await page.request.get(path);
-      expect(res.status(), path).toBe(200);
+  test('hero text never runs into the model', async ({ page }) => {
+    for (const [width, height] of [[1024, 768], [1280, 720], [1366, 657], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const gap = await page.evaluate(() => {
+        const left = document.querySelector('[data-model="hero"] [data-solid]').ownerSVGElement.querySelectorAll('[data-top]');
+        const x = Math.min(...[...left].map((t) => t.getBoundingClientRect().left));
+        const right = Math.max(...[...document.querySelectorAll('.hero__text h1 span, .hero__text p, .work a > *')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; }));
+        return x - right;
+      });
+      expect(gap, `${width}x${height}`).toBeGreaterThan(8);
     }
   });
 });
 
-test.describe('cinematic scroll', () => {
-  test('pins every scene, plays the film in the phone, ends on the call to action', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto('/');
-    await ready(page);
-    await expect(page.locator('.pin-spacer')).toHaveCount(5);
-    // the phone lands and the film plays by itself through to the finished lockup
-    await page.evaluate(() => window.scrollTo(0, innerHeight * 1.8));
-    await expect(page.locator('.phone-wrap')).toHaveCSS('opacity', '1', { timeout: 5_000 });
-    await expect(page.locator('.phone .intro__word span').first()).toHaveCSS('opacity', '1', { timeout: 16_000 });
-    await expect(page.locator('.phone .intro__studio')).toHaveCSS('opacity', /^(1|0\.99\d*)$/, { timeout: 4_000 });
-    // the very end: the call to action is visible and usable
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(page.locator('.contact__cta')).toHaveCSS('opacity', '1', { timeout: 5_000 });
-    await expect(page.locator('.contact__card')).not.toBeInViewport({ timeout: 5_000 });
-    await expect(page.locator('.contact__actions a[href^="mailto:"]')).toBeVisible();
-    expect(errors).toEqual([]);
+test.describe('content and links', () => {
+  test.beforeEach(({ page }) => page.goto('/'));
+
+  test('no placeholders, one h1, no empty links, in-page links resolve', async ({ page }) => {
+    expect(await page.locator('body').innerText()).not.toMatch(/coming soon|placeholder|lorem|TODO/i);
+    expect(await page.locator('h1').count()).toBe(1);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('a')].filter((a) => {
+      const h = a.getAttribute('href');
+      return !h || (!a.textContent.trim() && !a.getAttribute('aria-label')) || (h.startsWith('#') && !document.querySelector(h));
+    }).map((a) => a.outerHTML.slice(0, 80)));
+    expect(bad).toEqual([]);
   });
 
-  test('in-page links fly to their scene', async ({ page }) => {
-    await page.goto('/');
-    await ready(page);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.getByRole('link', { name: /See\s*The work/ }).click();
-    await expect(page).toHaveURL(/#products$/);
-    await expect.poll(async () => page.evaluate(() => Math.abs(document.getElementById('products').getBoundingClientRect().top)), { timeout: 6_000 }).toBeLessThan(4);
+  test('product links use the verified URLs and open safely', async ({ page }) => {
+    for (const [name, href] of [[/^Visit ACEIIIT/, 'https://aceiiit.in'], [/^Open the mock portal/, 'https://mock.aceiiit.in'], [/^Visit Artora/, 'https://artorabyjune.vercel.app']]) {
+      const link = page.getByRole('link', { name });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('rel', /noopener/);
+    }
+    await expect(page.locator('.work a')).toHaveCount(2);
   });
 
-  test('reduced motion keeps a static page with everything visible', async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const scripts = [];
-    page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
-    await page.goto('/');
-    await expect(page.locator('.loader')).toHaveCount(0, { timeout: 5_000 });
-    await expect(page.locator('[data-scene]').first()).not.toHaveClass(/scene--live/);
-    await expect(page.locator('.pin-spacer')).toHaveCount(0);
-    await expect(page.locator('.phone .intro__studio')).toHaveCSS('opacity', '1', { timeout: 5_000 });
-    await expect(page.getByRole('link', { name: /See\s*The work/ })).toBeVisible();
-    expect(scripts.some((u) => /cinema-|scene-/.test(u))).toBe(false);
-    await ctx.close();
+  test('every product image loads', async ({ page }) => {
+    const imgs = page.locator('.case img');
+    await expect(imgs).toHaveCount(10);
+    await imgs.evaluateAll((all) => all.forEach((i) => (i.loading = 'eager')));
+    await expect.poll(() => imgs.evaluateAll((all) => all.filter((i) => !(i.complete && i.naturalWidth > 0)).length)).toBe(0);
   });
+
+  test('sharing metadata is present', async ({ page }) => {
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+og-image\.png$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    for (const path of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og-image.png', 'site.webmanifest']) {
+      expect((await page.request.get(path)).status(), path).toBe(200);
+    }
+  });
+
+  test('the page stays light: under 200 KB of code, styles and fonts, no 3D engine', async ({ page }) => {
+    const sizes = await page.evaluate(() => performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation'))
+      .filter((r) => !/\.(webp|svg|png)$/.test(r.name)).map((r) => [r.name, r.encodedBodySize]));
+    expect(sizes.reduce((s, [, n]) => s + n, 0), JSON.stringify(sizes)).toBeLessThan(200_000);
+  });
+});
+
+test.describe('product screens', () => {
+  test('tabs switch by click and by keyboard', async ({ page }) => {
+    await page.goto('/');
+    const viewer = page.locator('.case--aceiiit [data-viewer]');
+    await expect(viewer.getByRole('tabpanel')).toHaveCount(1);
+    await expect(viewer.locator('figure.is-open img')).toHaveAttribute('src', /aceiiit-practice/);
+    await viewer.getByRole('tab', { name: /^Analyse/ }).click();
+    await expect(viewer.locator('figure.is-open img')).toHaveAttribute('src', /aceiiit-analyse/);
+    await page.keyboard.press('ArrowDown');
+    await expect(viewer.getByRole('tab', { name: /^Learn/ })).toBeFocused();
+    await expect(viewer.getByRole('tab', { name: /^Learn/ })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('End');
+    await expect(viewer.locator('figure.is-open img')).toHaveAttribute('src', /aceiiit-interview/);
+  });
+  test('phones show the description of the open screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const viewer = page.locator('.case--artora [data-viewer]');
+    await viewer.getByRole('tab', { name: /^Gifts/ }).click();
+    await expect(viewer.locator('.viewer__caption')).toBeVisible();
+    await expect(viewer.locator('.viewer__caption')).toHaveText(/occasion and the date/);
+  });
+});
+
+test.describe('the model and the sun', () => {
+  test('the pointer moves the hero sun', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.mouse.move(700, 120);
+    await page.waitForTimeout(900);
+    const a = await shadow(page, 'hero');
+    await page.mouse.move(1400, 850);
+    await expect.poll(() => shadow(page, 'hero')).not.toBe(a);
+  });
+  test('scrolling raises the building from its plan', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await scrollTo(page, '.approach__grid');
+    await expect.poll(() => shown(page)).toBe(0);
+    await scrollTo(page, '.stage:nth-child(3)');
+    await expect.poll(() => shown(page)).toBe(12);
+  });
+  test('slab shadows follow the sun across the screen', async ({ page }) => {
+    await page.goto('/');
+    const slab = page.locator('.case--aceiiit .slab');
+    const sx = () => slab.evaluate((s) => parseFloat(getComputedStyle(s).getPropertyValue('--sx')));
+    await page.evaluate(() => window.scrollTo({ top: document.querySelector('.slab').getBoundingClientRect().top + scrollY - innerHeight + 60, behavior: 'instant' }));
+    await expect.poll(sx).toBeGreaterThan(0.8);
+    await page.evaluate(() => window.scrollTo({ top: document.querySelector('.slab').getBoundingClientRect().bottom + scrollY - 60, behavior: 'instant' }));
+    await expect.poll(sx).toBeLessThan(-0.8);
+  });
+  test('the menu scrolls to its section', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('#contact-title')).toBeInViewport({ timeout: 5_000 });
+  });
+});
+
+test('the email link is live and the address can be copied', async ({ browser }) => {
+  const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator('.contact a[href="mailto:hello.karvon.studio@gmail.com"]')).toHaveText('hello.karvon.studio@gmail.com');
+  await page.getByRole('button', { name: 'Copy address' }).click();
+  await expect(page.locator('.copy')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hello.karvon.studio@gmail.com');
+  await ctx.close();
+});
+
+test('without JavaScript everything is there', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('[data-model="hero"] svg')).toBeVisible();
+  await expect(page.locator('.case figure').nth(3)).toBeVisible();
+  await expect(page.locator('.viewer__tabs').first()).toBeHidden();
+  await ctx.close();
+});
+
+test('reduced motion: the picture holds still', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await page.waitForTimeout(400);
+  const walkers = () => page.locator('[data-model="hero"] [data-person]').evaluateAll((all) => all.map((g) => g.getAttribute('transform')).join());
+  const [a, s] = [await walkers(), await shadow(page, 'hero')];
+  await page.mouse.move(300, 300);
+  await page.waitForTimeout(500);
+  expect(await walkers()).toBe(a);
+  expect(await shadow(page, 'hero')).toBe(s);
+  expect(errors).toEqual([]);
+  await ctx.close();
 });

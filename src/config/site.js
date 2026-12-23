@@ -6,27 +6,27 @@ export const SITE = {
   shortName: 'KARVON',
 
   // Public URL of the deployed site (GitHub Pages project page).
-  // Change this if a custom domain is added — canonical, og:url and og:image use it.
+  // Change this if a custom domain is added: canonical, og:url and og:image use it.
   url: 'https://apj21-s.github.io/karvon.studio/',
 
   email: 'hello.karvon.studio@gmail.com',
 
   title: 'KARVON.STUDIO',
   description:
-    'KARVON.STUDIO is an independent product studio. We investigate meaningful problems, engineer useful solutions and turn them into independent products — starting with ACEIIIT.',
-  themeColor: '#F7F5F0',
+    'KARVON.STUDIO is an independent product studio. We choose problems worth solving, build the products that solve them, and keep running them. ACEIIIT and Artora by June are live.',
+  themeColor: '#5E7285',
 
-  // Products are rendered from this list, one pinned scene each, in this order.
-  // Each product's look lives in src/styles/scenes.css under .products--<id>.
+  // Products are rendered from this list, in this order (src/config/render.js).
+  // `screens` are 1600x900 captures of the live product; each also needs an 800 px copy named <src>-800.webp.
   products: [
     {
       id: 'aceiiit',
       index: '001',
       name: 'ACEIIIT',
       logo: 'products/aceiiit.svg',
-      category: 'Exam preparation',
+      category: 'Preparation for the UGEE entrance exam',
       summary:
-        'A focused preparation platform for UGEE — the entrance exam for IIIT Hyderabad — built around realistic, timed mock tests and clear analysis of every attempt.',
+        'A preparation platform for UGEE, the entrance exam for IIIT Hyderabad, built around timed mock tests in the real format and a clear analysis of every attempt.',
       audience: 'Students preparing for UGEE (SUPR and REAP papers).',
       problem:
         'UGEE combines two papers with their own timing and an interview, yet most preparation material treats it like any other entrance exam. Students rarely get to rehearse the real format, and practice tests rarely say what to fix next.',
@@ -39,12 +39,12 @@ export const SITE = {
         { title: 'Solutions and practice', text: 'Worked solutions in review, a practice mode and a study planner.' },
       ],
       flow: ['SUPR', 'REAP', 'Analysis', 'Weak areas'],
-      // ACEIIIT's own method illustrations (from the ACEIIIT design assets).
-      method: [
-        { label: 'Learn', src: 'products/aceiiit/learn.webp', w: 1400, h: 933, text: 'Notes built around the reasoning UGEE actually tests.', alt: 'ACEIIIT preparation notes: spatial reasoning and logical structure, worked through by hand' },
-        { label: 'Practice', src: 'products/aceiiit/practice.webp', w: 590, h: 870, text: 'Mock tests in the real format: SUPR, then REAP, timed like the day.', alt: 'The ACEIIIT mock portal: a UGEE 2026 mock test ready to start' },
-        { label: 'Analyse', src: 'products/aceiiit/analyse.webp', w: 620, h: 872, text: 'A diagnostic after every attempt: percentile, sections, weak areas.', alt: 'An ACEIIIT performance diagnostic: 99.2 percentile with section-wise results' },
-        { label: 'Interview', src: 'products/aceiiit/interview.webp', w: 594, h: 866, text: 'Ready for the interview round, not just the paper.', alt: 'An ACEIIIT interview brief: how to think, communicate and go beyond' },
+      // Public pages of aceiiit.in, and the mock portal running with its demo account.
+      screens: [
+        { label: 'Practice', src: 'products/screens/aceiiit-practice', text: 'Mock tests in the real format: SUPR, then REAP, timed like the day.', alt: 'The ACEIIIT exam screen: a question, the on-screen calculator, the timer and the question palette' },
+        { label: 'Analyse', src: 'products/screens/aceiiit-analyse', text: 'A report after every attempt: rank, percentile and what to fix first.', alt: 'An ACEIIIT result report: score, rank, percentile, accuracy and a plan for the next mock' },
+        { label: 'Learn', src: 'products/screens/aceiiit-learn', text: 'Study plans and guides for the weeks a student has left.', alt: 'ACEIIIT study plans for 90, 60 and 30 days before the exam' },
+        { label: 'Interview', src: 'products/screens/aceiiit-interview', text: 'Guides for the interview round that decides the final offer.', alt: 'The ACEIIIT interview preparation hub' },
       ],
       links: [
         // URLs taken from the ACEIIIT codebase; confirm before launch.
@@ -58,7 +58,7 @@ export const SITE = {
       name: 'Artora',
       byline: 'by June',
       logo: 'products/artora.svg',
-      category: 'Hand-painted totes',
+      category: 'Hand-painted totes, ready-made or commissioned',
       summary:
         'A storefront and commission studio for Artora by June: ready-made hand-painted totes, and one-of-one canvases painted from a memory the customer sends in a letter.',
       audience: 'People looking for a personal, hand-painted gift or keepsake, shipped pan-India.',
@@ -74,12 +74,12 @@ export const SITE = {
       ],
       flow: ['Letter', 'Sketch', 'Deposit', 'Painted', 'Shipped'],
       flowLabel: 'How an Artora commission flows',
-      // Laptop screens from the live Artora shop (all wide; laid out 2x2 in .products--artora).
-      method: [
-        { label: 'Story', src: 'products/artora/store.webp', w: 1424, h: 900, text: 'A storefront that sells a memory, not a bag.', alt: 'The Artora by June home page: "Some moments deserve more than a photograph", beside a hand-painted tote' },
-        { label: 'Shop', src: 'products/artora/shop.webp', w: 1424, h: 900, text: 'Ready-made totes, painted one at a time.', alt: 'The Artora shop: ready-made hand-painted totes such as Sunday Sun, Movie Night and Pawprint Picnic' },
-        { label: 'Commission', src: 'products/artora/commission.webp', w: 1424, h: 900, text: 'A letter to June, not a form.', alt: 'The Artora commission letter: "Dear June, I would like you to paint...", starting with the choice of canvas' },
-        { label: 'Gifts', src: 'products/artora/gifts.webp', w: 1424, h: 900, text: 'A gift nobody else could have bought.', alt: 'The Artora gifts page: pick the occasion and the date, and June suggests what to order' },
+      // Screens from the live Artora shop.
+      screens: [
+        { label: 'Story', src: 'products/screens/artora-store', text: 'The home page, led by one-of-one painted pieces.', alt: 'The Artora by June home page: "Some moments deserve more than a photograph", beside a hand-painted tote' },
+        { label: 'Shop', src: 'products/screens/artora-shop', text: 'Ready-made totes, painted one at a time.', alt: 'The Artora shop: ready-made hand-painted totes such as Sunday Sun, Movie Night and Pawprint Picnic' },
+        { label: 'Commission', src: 'products/screens/artora-commission', text: 'The order form, written as a letter to June in five steps.', alt: 'The Artora commission letter: "Dear June, I would like you to paint...", starting with the choice of canvas' },
+        { label: 'Gifts', src: 'products/screens/artora-gifts', text: 'Pick the occasion and the date, and June suggests what to order.', alt: 'The Artora gifts page, with a gifting date and five occasions' },
       ],
       links: [
         { label: 'Visit Artora', href: 'https://artorabyjune.vercel.app', primary: true },
