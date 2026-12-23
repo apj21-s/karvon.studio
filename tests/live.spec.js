@@ -101,3 +101,20 @@ for (const [w, h] of [[1440, 810], [390, 844]]) test(`the menu lands on the word
   }
   await page.close();
 });
+
+test('the footer stays in line and clear of the pause button', async ({ browser }) => {
+  const page = await open(browser, 390, 844);
+  for (const w of [320, 410, 760, 960, 961, 1100, 1440]) {
+    await page.setViewportSize({ width: w, height: 800 }); await page.waitForTimeout(150);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(150);
+    const r = await page.evaluate(() => {
+      const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); const { left, right, top, bottom } = g.getBoundingClientRect(); return { left, right, top, bottom }; };
+      const k = document.querySelector('[data-still]').getBoundingClientRect(), all = [...document.querySelectorAll('.footer .lockup, .footer__links a, .footer p')].map(box);
+      return { covered: all.filter((q) => q.right > k.left && q.left < k.right && q.bottom > k.top && q.top < k.bottom).length, edges: [all[0], all[1], all.at(-1)].map((q) => q.left), rows: [all[0], all.at(-1)].map((q) => (q.top + q.bottom) / 2) };
+    });
+    expect(r.covered, `covered at ${w}`).toBe(0);
+    if (w <= 960) expect(Math.max(...r.edges) - Math.min(...r.edges), `left edges at ${w}`).toBeLessThan(3);
+    else expect(Math.abs(r.rows[0] - r.rows[1]), `one row at ${w}`).toBeLessThan(6);
+  }
+  await page.close();
+});

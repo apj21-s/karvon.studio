@@ -222,6 +222,12 @@ html:not(.js) .copy { display: none; }
   .lockup__mark { width: 26px; }
   .lockup { gap: 10px; }
 }
+/* Footer in one column: logo, links and copyright share the left edge. */
+@media (max-width: 960px) {
+  .footer__row { flex-direction: column; align-items: flex-start; gap: 4px; padding-block: 24px max(24px, env(safe-area-inset-bottom)); }
+  .footer__links { margin: 0; gap: 0 24px; }
+  .footer p { min-height: 44px; display: flex; align-items: center; gap: 0.3em; }
+}
 @media (max-width: 480px) { .top { gap: 12px; } .top__nav a[href='#approach'] { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {

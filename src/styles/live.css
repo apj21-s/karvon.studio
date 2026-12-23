@@ -69,6 +69,7 @@ html.live { background: var(--slate); }
 .live .contact__text { max-width: 46vw; }
 .live .contact__mail a { font-size: clamp(1.15rem, 0.8rem + 1vw, 1.6rem); }
 .live .footer { position: relative; }
+@media (min-width: 961px) { .live .footer__row { padding-right: max(var(--gutter), 72px); } } /* clear of the pause button */
 
 /* ---------- Narrow: words pass over the site as solid sheets ---------- */
 @media (max-width: 999px) {
