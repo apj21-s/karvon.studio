@@ -1,0 +1,93 @@
+/* The page over the 3D building site. The canvas is fixed behind everything; sections are clear and only bring their words.
+   Colours of the ground change with the hour (src/world/light.js); --sand, --dusk and --charcoal are the same values. */
+html.live { background: var(--slate); }
+.live body { background: none; }
+.live .world { display: block; position: fixed; inset: 0; z-index: -2; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.9s ease-out; }
+.live .world.is-on { opacity: 1; }
+.live [data-model] { display: none; }
+.live .wrap { max-width: none; }
+.live .hero, .live .products, .live .approach, .live .contact { background: none; }
+
+/* Mist in the colour of the ground, behind the words. */
+.live .mist { display: block; position: fixed; inset: 0; z-index: -1; opacity: 0; pointer-events: none; color: var(--sand); }
+.live .mist--left { background: linear-gradient(90deg, currentColor 34%, transparent 41%); }
+.live .mist--right { background: linear-gradient(270deg, currentColor 34%, transparent 41%); }
+
+.live .mist--wide { background: linear-gradient(270deg, currentColor 40%, transparent 49%); }
+
+.live .still {
+  position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 6;
+  display: grid; place-items: center; width: 44px; height: 44px; background: rgba(26, 30, 36, 0.62); color: var(--off-white); transition: background-color 0.2s var(--ease);
+}
+.live .still:hover { background: var(--charcoal); }
+.still svg { width: 20px; height: 20px; fill: currentColor; }
+.still__play, .still[aria-pressed='true'] .still__pause { display: none; }
+.still[aria-pressed='true'] .still__play { display: block; }
+
+.live .top { padding-bottom: 56px; background: linear-gradient(var(--slate) 20%, transparent); }
+.live .hero__grid { grid-template-columns: minmax(0, 1fr); }
+.live .hero__text { max-width: min(47vw, 800px); }
+.live .flight { display: block; height: 235svh; }
+
+/* ---------- Products ---------- */
+.live .products { padding-block: 0; overflow: visible; }
+.live .products__head { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; min-height: 100svh; max-width: 41vw; }
+.live .products__head p { color: var(--charcoal); }
+
+@media (min-width: 1000px) {
+  .live .case { display: block; width: min(30vw, 540px); margin-top: 125svh; padding: 0; border: 0; scroll-margin-top: 26svh; }
+  .live .case--artora { margin-left: auto; margin-top: 150svh; }
+  .live .case__head { display: flex; align-items: center; gap: 18px; }
+  .live .case__name { margin-top: 0; }
+  .live .case__why, .live .case__built { margin-top: 44px; }
+  .live .case p { color: var(--charcoal); }
+  .live .viewer { display: block; margin-top: 56px; }
+  .live .viewer__tabs, .live .case--artora .viewer__tabs { padding: 0; }
+  .live .case__does { display: block; margin-top: 56px; }
+  .live .case__does > div { grid-template-columns: 1fr; padding: 18px 0; }
+  .live .case__does dd { max-width: 34em; }
+  /* The screen of the tabs is mounted on the 3D frame: page.js gives it the four corners. */
+  .live .slab { position: fixed; left: 0; top: 0; z-index: 0; width: 1280px; height: 720px; margin: 0; transform-origin: 0 0; will-change: transform; }
+  .live .slab:not(.is-up) { display: none; }
+  .live .slab::before, .live .slab::after { display: none; }
+  .live .slab__face { height: 100%; aspect-ratio: auto; }
+}
+
+/* ---------- Approach ---------- */
+.live .approach { padding-top: 150svh; scroll-margin-top: -126svh; overflow: visible; color: var(--off-white); }
+.live .approach h2, .live .stages { width: min(36vw, 600px); margin-left: auto; }
+.live .approach h2 { margin-bottom: 12svh; }
+.live .approach__grid { display: block; }
+.live .stage { display: block; min-height: 125svh; }
+.live .stage:nth-child(2) { min-height: 235svh; }
+.live .stage__text { position: sticky; top: 24svh; }
+.live .stage li { border-color: rgba(247, 245, 240, 0.34); }
+
+/* ---------- Contact ---------- */
+.live .contact { padding-top: 110svh; scroll-margin-top: -110svh; overflow: visible; }
+.live .contact__grid { min-height: 100svh; grid-template-columns: minmax(0, 1fr); padding-block: 90px 60px; }
+.live .contact__text { max-width: 46vw; }
+.live .contact__mail a { font-size: clamp(1.15rem, 0.8rem + 1vw, 1.6rem); }
+.live .footer { position: relative; }
+
+/* ---------- Narrow: words pass over the site as solid sheets ---------- */
+@media (max-width: 999px) {
+  .live .hero__grid { min-height: 100svh; align-content: start; }
+  .live .hero__text { max-width: none; align-self: start; }
+  .live .mist { display: none; }
+  .live .products { overflow-x: clip; }
+  .live .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--slate) 38svh, transparent 50svh); }
+  .live .products__head { max-width: none; justify-content: flex-start; padding-top: 14svh; }
+  .live .case { position: relative; margin-top: 95svh; padding: 36px 0 44px; border: 0; }
+  .live .case::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(var(--gutter) * -1); background: var(--sand); }
+  .live .slab { --shade: #cfc8b9; }
+  .live .approach { padding-top: 120svh; scroll-margin-top: -104svh; }
+  .live .approach h2, .live .stages { width: auto; }
+  .live .approach h2 { max-width: none; margin: 0 calc(var(--gutter) * -1) 70svh; padding: 28px var(--gutter); background: var(--dusk); }
+  .live .stage, .live .stage:nth-child(2) { min-height: 0; padding: 0 0 78svh; }
+  .live .stage:nth-child(2) { padding-bottom: 130svh; }
+  .live .stage__text { position: static; margin-inline: calc(var(--gutter) * -1); padding: 28px var(--gutter) 24px; background: var(--dusk); }
+  .live .contact { padding-top: 60svh; scroll-margin-top: -48svh; }
+  .live .contact__grid { min-height: 0; padding-block: 0 104svh; }
+  .live .contact__text { max-width: none; margin-inline: calc(var(--gutter) * -1); padding: 48px var(--gutter); background: var(--charcoal); }
+}

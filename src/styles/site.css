@@ -166,9 +166,11 @@ html:not(.js) .slab figcaption { display: block; margin-top: 8px; }
 .model__plan [data-outline] { stroke-width: 3; stroke-linejoin: round; }
 .stage { min-height: 86svh; display: flex; flex-direction: column; justify-content: center; }
 .stage h3 { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); }
-.stage > p { margin-top: 14px; font-size: 1.25rem; line-height: 1.45; max-width: 24em; }
+.stage__text > p { margin-top: 14px; font-size: 1.25rem; line-height: 1.45; max-width: 24em; }
 .stage ul { margin-top: 26px; }
 .stage li { padding: 11px 0; border-top: 1px solid var(--line); }
+
+.world, .mist, .still, .flight { display: none; }
 
 /* ---------- Contact ---------- */
 .contact { background: var(--dusk); color: var(--off-white); overflow: clip; }
