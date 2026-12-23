@@ -4,192 +4,107 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!--@head-->
-    <script>
-      /* Loader from first paint; main.js lifts it once the page is ready. Failsafe: never longer than 6s. */
-      (function (d) { d.classList.add('is-loading'); setTimeout(function () { d.classList.remove('is-loading'); }, 6000); })(document.documentElement);
-    </script>
-    <style>
-      /* Critical loader styles, inline so the loader is styled from the very first frame
-         (the main stylesheet can arrive a moment later, especially on the dev server). */
-      .loader { display: none; }
-      html.is-loading, html.is-loading body { background: #f7f5f0; overflow: hidden; }
-      html.is-loading body > :not(.loader) { visibility: hidden; }
-      html.is-loading .loader, html.is-leaving .loader {
-        display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; background: #f7f5f0;
-      }
-      .loader__lockup { display: flex; flex-direction: column; align-items: center; }
-      .loader svg { display: block; width: clamp(72px, 9vw, 104px); height: auto; overflow: visible; }
-      .loader__word {
-        margin: 18px 0 0; font: 600 clamp(1.15rem, 0.9rem + 1vw, 1.6rem)/1 Montserrat, 'Helvetica Neue', Arial, sans-serif;
-        letter-spacing: 0.32em; padding-left: 0.32em; color: #1a1e24;
-      }
-      .loader__word span { color: #b55a30; }
-      .loader__mark polygon { transform-box: fill-box; transform-origin: center; animation: loader-piece 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 55ms + 120ms); }
-      @keyframes loader-piece { from { opacity: 0; transform: var(--o) rotate(calc((var(--i) - 5) * 9deg)) scale(0.7); } to { opacity: 1; transform: none; } }
-      .loader__word { animation: loader-word 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both; }
-      @keyframes loader-word { from { opacity: 0; letter-spacing: 0.7em; } to { opacity: 1; } }
-      .loader__bar { position: absolute; left: 50%; bottom: max(40px, 8vh); width: min(180px, 40vw); height: 1px; transform: translateX(-50%); background: rgba(94, 114, 133, 0.32); }
-    </style>
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="stylesheet" href="./src/styles/site.css">
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <div class="loader" aria-hidden="true">
-      <div class="loader__lockup">
-        <!--@markLoader-->
-        <p class="loader__word">KARVON<span>.</span>STUDIO</p>
-      </div>
-      <div class="loader__bar"></div>
-    </div>
-
     <a class="skip-link" href="#main">Skip to content</a>
 
+    <header class="top wrap">
+      <a class="lockup" href="#top" aria-label="KARVON STUDIO, top of page"><!--@lockup--></a>
+      <nav class="top__nav" aria-label="Main">
+        <a href="#products">Products</a>
+        <a href="#approach">Approach</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
     <main id="main" tabindex="-1">
-      <!-- The page is one cinematic scroll: four scenes, each pinned and scrubbed by src/scenes/.
-           Without JS, or with reduced motion, every scene falls back to a static, readable layout. -->
-
-      <!-- HERO: the headline, then the card and the phone that plays the KARVON film -->
-      <section class="scene cine" data-scene="hero" aria-labelledby="hero-title">
-        <div class="cine__grid" aria-hidden="true"></div>
-        <div class="cine__title">
-          <p class="eyebrow mono cine__eyebrow" data-enter>Independent product studio</p>
-          <h1 class="cine__h1" id="hero-title"><span class="cine__line cine__l1" data-enter>Find the problem.</span> <span class="cine__line cine__l2" data-enter>Build the thing that&nbsp;matters.</span></h1>
-          <p class="cine__hint mono" aria-hidden="true" data-enter><span></span>Scroll</p>
+      <!-- The sun crosses the page once. Hero is morning, products are day, contact is dusk.
+           The models are drawn at build time (src/model/) and come alive in src/main.js. -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="wrap hero__grid">
+          <div class="hero__text">
+            <h1 id="hero-title"><span>Find the problem.</span> <span>Build the thing that&nbsp;matters.</span></h1>
+            <p>KARVON is an independent product studio. We don't build for clients. Every product starts as a problem we chose to solve, and stays ours to ship and keep improving.</p>
+          </div>
+          <div class="hero__model" data-model="hero"><!--@heroModel--></div>
+          <ul class="work" aria-label="Our products"><!--@heroProducts--></ul>
         </div>
-        <div class="cine__stage" data-enter>
-          <div class="cine__shadow" aria-hidden="true"></div>
-          <div class="cine__card">
-            <div class="cine__face">
-              <div class="cine__sheen" aria-hidden="true"></div>
-              <div class="cine__layout">
-                <div class="cine__brand">
-                  <p class="cine__brand-word" aria-hidden="true">KARVON</p>
-                  <p class="cine__brand-sub mono" aria-hidden="true"><span>.</span>Studio</p>
-                </div>
+      </section>
 
-                <div class="cine__center">
-                  <div class="phone-wrap">
-                    <div class="phone" role="img" aria-label="The KARVON logo film: twelve facets assemble into the K">
-                      <span class="phone__btn phone__btn--a" aria-hidden="true"></span>
-                      <span class="phone__btn phone__btn--b" aria-hidden="true"></span>
-                      <span class="phone__btn phone__btn--c" aria-hidden="true"></span>
-                      <span class="phone__btn phone__btn--d" aria-hidden="true"></span>
-                      <div class="phone__screen">
-                        <div class="film" aria-hidden="true">
-                          <div class="intro__paper"></div>
-                          <canvas class="intro__canvas"></canvas>
-                          <div class="intro__lockup">
-                            <div class="intro__markbox"><!--@markPhone--></div>
-                            <div class="intro__word"><span>K</span><span>A</span><span>R</span><span>V</span><span>O</span><span>N</span></div>
-                            <div class="intro__studio">STUDIO</div>
-                          </div>
-                        </div>
-                        <div class="phone__island" aria-hidden="true"><span></span></div>
-                        <div class="phone__glare" aria-hidden="true"></div>
-                        <div class="phone__home" aria-hidden="true"></div>
-                      </div>
-                    </div>
-                    <!--@heroTags-->
-                  </div>
-                </div>
+      <section class="products" id="products" aria-labelledby="products-title">
+        <div class="wrap">
+          <div class="products__head">
+            <h2 id="products-title">Two products, both&nbsp;live.</h2>
+            <p>Each started as a problem we chose to solve. We still run and improve them.</p>
+          </div>
+          <!--@products-->
+        </div>
+      </section>
 
-                <div class="cine__copy">
-                  <h2 class="cine__copy-title">Independent by&nbsp;design.</h2>
-                  <p class="cine__copy-text">We don't build for clients. Every product starts as a problem we chose to solve, and stays ours to ship and keep improving.</p>
-                </div>
-              </div>
-            </div>
+      <section class="approach" id="approach" aria-labelledby="approach-title">
+        <div class="wrap">
+          <h2 id="approach-title">How a product gets built&nbsp;here.</h2>
+          <div class="approach__grid">
+            <div class="approach__model" data-model="approach"><!--@approachModel--></div>
+            <ol class="stages">
+              <li class="stage">
+                <h3>Discover</h3>
+                <p>Investigate the problem before committing to a solution.</p>
+                <ul>
+                  <li>Who is affected, and how often</li>
+                  <li>What they use today, and where it falls short</li>
+                  <li>The constraints underneath the problem</li>
+                  <li>Where real improvement is possible</li>
+                </ul>
+              </li>
+              <li class="stage">
+                <h3>Engineer</h3>
+                <p>Turn the validated problem into a reliable product.</p>
+                <ul>
+                  <li>Thoughtful architecture</li>
+                  <li>Features that earn their place</li>
+                  <li>Usability and performance</li>
+                  <li>Security and maintainability</li>
+                </ul>
+              </li>
+              <li class="stage">
+                <h3>Launch</h3>
+                <p>Put the product in the hands of real users.</p>
+                <ul>
+                  <li>Release to the people it was built for</li>
+                  <li>Learn from how it is actually used</li>
+                  <li>Improve the experience continuously</li>
+                  <li>Keep developing the product</li>
+                </ul>
+              </li>
+            </ol>
           </div>
         </div>
       </section>
 
-      <!-- APPROACH: three chapters, one at a time -->
-      <section class="scene approach" id="approach" data-scene="approach" aria-labelledby="approach-title">
-        <div class="approach__inner wrap">
-          <h2 class="approach__title" id="approach-title">How a product gets built&nbsp;here.</h2>
-          <div class="rail" aria-hidden="true">
-            <span class="rail__track"><span class="rail__fill"></span></span>
-            <span class="rail__step"><i class="rail__node"></i><span class="rail__label"><span class="rail__num">01</span>Discover</span></span>
-            <span class="rail__step"><i class="rail__node"></i><span class="rail__label"><span class="rail__num">02</span>Engineer</span></span>
-            <span class="rail__step"><i class="rail__node"></i><span class="rail__label"><span class="rail__num">03</span>Launch</span></span>
-          </div>
-          <ol class="stages">
-            <li class="stage">
-              <span class="stage__bg" aria-hidden="true">01</span>
-              <div class="stage__main">
-                <p class="stage__n">01 / 03</p>
-                <h3 class="stage__title">Discover</h3>
-                <p class="stage__lead">Investigate the problem before committing to a solution.</p>
-              </div>
-              <ul class="stage__list">
-                <li>Who is affected, and how often</li>
-                <li>What they use today, and where it falls short</li>
-                <li>The constraints underneath the problem</li>
-                <li>Where real improvement is possible</li>
-              </ul>
-            </li>
-            <li class="stage">
-              <span class="stage__bg" aria-hidden="true">02</span>
-              <div class="stage__main">
-                <p class="stage__n">02 / 03</p>
-                <h3 class="stage__title">Engineer</h3>
-                <p class="stage__lead">Turn the validated problem into a reliable product.</p>
-              </div>
-              <ul class="stage__list">
-                <li>Thoughtful architecture</li>
-                <li>Features that earn their place</li>
-                <li>Usability and performance</li>
-                <li>Security and maintainability</li>
-              </ul>
-            </li>
-            <li class="stage">
-              <span class="stage__bg" aria-hidden="true">03</span>
-              <div class="stage__main">
-                <p class="stage__n">03 / 03</p>
-                <h3 class="stage__title">Launch</h3>
-                <p class="stage__lead">Put the product in the hands of real users.</p>
-              </div>
-              <ul class="stage__list">
-                <li>Release to the people it was built for</li>
-                <li>Learn from how it is actually used</li>
-                <li>Improve the experience continuously</li>
-                <li>Keep developing the product</li>
-              </ul>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- PRODUCTS: one pinned scene per product (src/config/site.js), each in its own visual language -->
-      <!--@products-->
-
-      <!-- CONTACT: the outro, as in the reference. The K assembles on a charcoal card, the card pulls
-           back and flies away, and the call to action behind it comes into focus. -->
-      <section class="scene contact" id="contact" data-scene="contact" aria-labelledby="contact-title">
-        <div class="contact__cta">
-          <h2 class="contact__title" id="contact-title">Have a problem worth&nbsp;solving?</h2>
-          <p class="contact__lead">Bring us a problem that deserves a better product, or an idea you want tested against reality.</p>
-          <div class="contact__actions">
-            <!--@contact-->
-            <a class="btn-modern btn-modern--dark" href="#products"><span class="btn-modern__small">See</span><span class="btn-modern__big">The work</span></a>
-          </div>
-        </div>
-        <div class="contact__stage">
-          <div class="contact__shadow" aria-hidden="true"></div>
-          <div class="contact__card">
-            <div class="finale" aria-hidden="true">
-              <div class="finale__mark"><!--@markFinale--></div>
-              <p class="finale__word"><span>K</span><span>A</span><span>R</span><span>V</span><span>O</span><span>N</span></p>
-              <p class="finale__studio">STUDIO</p>
-            </div>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="wrap contact__grid">
+          <div class="contact__model" data-model="contact"><!--@contactModel--></div>
+          <div class="contact__text">
+            <h2 id="contact-title">Have a problem worth&nbsp;solving?</h2>
+            <p>Bring us a problem that deserves a better product, or an idea you want tested against reality.</p>
+            <p class="contact__mail">
+              <a href="mailto:<!--@email-->"><!--@email--></a>
+              <button type="button" class="copy" data-copy="<!--@email-->"><span aria-live="polite">Copy address</span></button>
+            </p>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="wrap footer__bar">
-        <p class="footer__id"><!--@markFooter--><span>© <span data-year><!--@year--></span> KARVON.STUDIO</span></p>
-        <nav class="footer__links" aria-label="Footer"><!--@footerLinks--></nav>
+      <div class="wrap footer__row">
+        <a class="lockup" href="#top" aria-label="KARVON STUDIO, top of page"><!--@lockup--></a>
+        <ul class="footer__links"><!--@footerLinks--></ul>
+        <p>© <span data-year><!--@year--></span> KARVON.STUDIO</p>
       </div>
     </footer>
   </body>

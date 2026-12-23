@@ -4,8 +4,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests',
   timeout: 45_000,
-  // One worker: the intro tests measure real timing, and parallel WebGL contexts skew it.
-  workers: 1,
+  fullyParallel: true,
+  workers: 4,
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173/',

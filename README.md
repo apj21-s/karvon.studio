@@ -11,9 +11,10 @@ npm run preview        # serve dist/ locally
 npm test               # Playwright smoke tests (uses your installed Google Chrome)
 ```
 
-The page opens on a short KARVON loader, then the headline. The logo film (the K assembling, then
-KARVON / STUDIO) plays inside the hero's phone, scrubbed by scroll. In dev, `?t=4.5` shows any film frame
-full screen (add `&forcegl=1` in headless/software-GL browsers); `tools/capture.mjs` uses this.
+The page has one idea: the KARVON mark stands on it as an architectural model, and scrolling moves the
+sun. The hero is morning (slate), the products are day (off-white), the approach raises the building from
+its plan, and the contact is dusk (ochre). Screens of the products are slabs that cast the same shadow.
+It scrolls normally, has no loader, and is fully readable without JavaScript or with reduced motion.
 
 ## Where things live
 
@@ -21,11 +22,15 @@ full screen (add `&forcegl=1` in headless/software-GL browsers); `tools/capture.
 |---|---|
 | All content, links, contact email, products | `src/config/site.js` |
 | Page markup (static, filled from the config at build time) | `index.html`, `src/config/render.js`, `vite.config.js` |
-| Styles (brand tokens first) | `src/styles/` |
-| Loader, boot (`src/main.js`); loader and footer styles | `src/main.js`, `src/styles/base.css` |
-| The cinematic scroll: four pinned scenes, Lenis smooth scroll (static page without motion) | `src/scenes/` (`cinema.js` conducts), `src/styles/scenes.css` |
-| Logo film: player (seekable), 3D scene, choreography, 2D fallback | `src/intro/` (`player.js`) |
-| Traced KARVON mark (polygon data, single source for SVG/3D/icons) | `src/intro/mark-geometry.js`, `public/brand/` |
+| Styles (brand tokens first) | `src/styles/site.css` |
+| The model: geometry and drawing, live view, camera and sun settings | `src/model/relief.js`, `view.js`, `scenes.js` |
+| Scroll, pointer, tabs, copy button | `src/main.js` |
+| Traced KARVON mark (polygon data, single source for SVG, model and icons) | `src/intro/mark-geometry.js`, `public/brand/` |
+| Product screens (1600x900, plus an 800 px copy each) | `public/products/screens/` |
+
+The previous version (GSAP scenes and the WebGL logo film) is no longer loaded by the page. Its files are
+still here: `src/intro/` except `mark-geometry.js`, `src/scenes/`, `src/styles/` except `site.css`, `public/products/aceiiit/`,
+`public/products/artora/`, and `tools/capture.mjs`, `compare.py`.
 
 ## Before launch
 
@@ -34,7 +39,7 @@ full screen (add `&forcegl=1` in headless/software-GL browsers); `tools/capture.
 - **ACEIIIT links** (`https://aceiiit.in`, `https://mock.aceiiit.in`) were taken from the ACEIIIT code; confirm them.
 - **Artora link** (`https://artorabyjune.vercel.app`) is the live Vercel shop; update it in `site.js` if Artora moves to its own domain.
 - **Brand approval:** the K is a traced vector derived from the brand-kit PNG (silhouette IoU 0.99), and the
-  wordmark is set in Montserrat as the closest match to the reference. Neither is an official source file.
+  wordmark is outlined from Montserrat as the closest match to the reference. Neither is an official source file.
 
 ## Deploying (GitHub Pages)
 
@@ -46,8 +51,7 @@ One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
 ```bash
 python3 tools/trace-mark.py           # re-trace the mark → src/intro/mark-geometry.js + public/brand/*.svg
 node tools/make-icons.mjs             # favicons, touch icons, og-image.png, manifest
-node tools/capture.mjs                # film frames from a dev server started with `npx vite --port 5199` → reference/ours
-python3 tools/compare.py              # side-by-side sheet vs `karvon intro.mp4` → reference/compare.png
+python3 tools/make-wordmark.py        # KARVON STUDIO as outlines → src/model/wordmark.js (needs fonttools, brotli)
 node tools/screens.mjs                # full-page screenshots → reference/screens
 ```
 

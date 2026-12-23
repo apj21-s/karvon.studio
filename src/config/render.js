@@ -2,6 +2,9 @@
 // Content is rendered into the static page so it is readable without JavaScript.
 import { SITE } from './site.js';
 import { PIECES, MARK_SIZE, TONES } from '../intro/mark-geometry.js';
+import { WORDMARK } from '../model/wordmark.js';
+import { modelSVG } from '../model/relief.js';
+import { HERO, APPROACH, CONTACT } from '../model/scenes.js';
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -9,13 +12,11 @@ const esc = (s) =>
 const isExternal = (href) => /^https?:\/\//.test(href);
 const linkAttrs = (href) => (isExternal(href) ? ' target="_blank" rel="noopener noreferrer"' : '');
 
-export function markSVG({ className = '', title = '', mono = false, offsets = null } = {}) {
-  const polys = PIECES.map((p, i) => {
+export function markSVG({ className = '', title = '', mono = false } = {}) {
+  const polys = PIECES.map((p) => {
     const pts = p.points.map(([x, y]) => `${x},${y}`).join(' ');
     const fill = mono ? 'currentColor' : TONES[p.tone];
-    const o = offsets && offsets[p.id];
-    const st = o ? ` style="--o:translate(${o[0]}px,${o[1]}px);--i:${i}"` : '';
-    return `<polygon data-piece="${p.id}" data-tone="${p.tone}" points="${pts}" fill="${fill}"${st}/>`;
+    return `<polygon data-tone="${p.tone}" points="${pts}" fill="${fill}"/>`;
   }).join('');
   const a11y = title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true" focusable="false"';
   return `<svg class="${className}" viewBox="0 0 ${MARK_SIZE.w} ${MARK_SIZE.h}" ${a11y}>${polys}</svg>`;
@@ -48,7 +49,7 @@ export function headMeta() {
       `<meta property="og:image" content="${esc(u)}og-image.png">`,
       `<meta property="og:image:width" content="1200">`,
       `<meta property="og:image:height" content="630">`,
-      `<meta property="og:image:alt" content="KARVON.STUDIO logo on warm paper">`,
+      `<meta property="og:image:alt" content="The KARVON mark as an architectural model, beside the words KARVON STUDIO">`,
       `<meta name="twitter:image" content="${esc(u)}og-image.png">`,
       `<script type="application/ld+json">${JSON.stringify(org)}</script>`,
     );
@@ -57,72 +58,74 @@ export function headMeta() {
 }
 
 
-// Each product gets its own pinned scene, presented in its own visual language (see .products--<id>
-// in scenes.css), with the product's screens or illustrations laid out like papers on a desk.
-export function products() {
-  return SITE.products.map((p, n) => {
-    const primary = p.links.find((l) => l.primary) || p.links[0];
-    const others = p.links.filter((l) => l !== primary);
-    const fullName = p.byline ? `${p.name} ${p.byline}` : p.name;
-    // the first section carries #products (the "See the work" link) and the section heading
-    const sectionId = n === 0 ? 'products' : `products-${p.id}`;
-    const heading = n === 0 ? '<h2 class="sr-only" id="products-title">Products</h2>' : '';
-    return `
-      <section class="scene products products--${p.id}" id="${sectionId}" data-scene="products" aria-labelledby="${n === 0 ? 'products-title' : `product-${p.id}-name`}">
-        ${heading}
-        <div class="products__inner">
-          <article class="product" id="product-${p.id}" aria-labelledby="product-${p.id}-name">
-            <div class="product__intro">
-              <div class="product__brand">
-                <div class="product__logo"><img src="${p.logo}" alt="${esc(fullName)} logo" width="160" height="160" decoding="async"></div>
-                <p class="product__status"><span aria-hidden="true"></span>Live</p>
-              </div>
-              <h3 class="product__name" id="product-${p.id}-name">${esc(p.name)}${p.byline ? ` <span class="product__byline">${esc(p.byline)}</span>` : ''}</h3>
-              <p class="product__summary">${esc(p.summary)}</p>
-              <ol class="product__flow" aria-label="${esc(p.flowLabel || `How ${p.name} works`)}">
-                ${p.flow.map((f) => `<li>${esc(f)}</li>`).join('')}
-              </ol>
-              <div class="product__actions">
-                <a class="product__btn" href="${esc(primary.href)}"${linkAttrs(primary.href)}>${esc(primary.label)}<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-                ${others.map((l) => `<a class="product__link" href="${esc(l.href)}"${linkAttrs(l.href)}>${esc(l.label)}<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`).join('')}
-              </div>
-            </div>
-            <div class="product__desk">
-              <div class="desk">
-                ${(p.method || []).map((m, i) => `<figure class="sheet sheet--${i + 1}"><img src="${m.src}" alt="${esc(m.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async"></figure>`).join('')}
-              </div>
-              <ol class="desk__notes">
-                ${(p.method || []).map((m, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><strong>${esc(m.label)}</strong><span class="desk__text">${esc(m.text)}</span></li>`).join('')}
-              </ol>
-            </div>
-            <ul class="product__caps" aria-label="What it does">
-              ${p.capabilities.map((c) => `<li><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></li>`).join('')}
-            </ul>
-          </article>
-        </div>
-      </section>`;
+const ARROW = '<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
+const host = (href) => new URL(href).host.replace(/^www\./, '');
+const fullName = (p) => (p.byline ? `${p.name} ${p.byline}` : p.name);
+const mainLink = (p) => p.links.find((l) => l.primary) || p.links[0];
+
+/** Logo lockup: the mark and the outlined wordmark. */
+export const lockup = () =>
+  `${markSVG({ className: 'lockup__mark' })}<svg class="lockup__word" viewBox="${WORDMARK.viewBox}" aria-hidden="true" focusable="false"><path d="${WORDMARK.d}" fill="currentColor"/></svg>`;
+
+export const heroModel = () => modelSVG(HERO);
+export const approachModel = () => modelSVG(APPROACH);
+export const contactModel = () => modelSVG(CONTACT);
+
+/** The two products under the hero text, as plain links. */
+export function heroProducts() {
+  return SITE.products.map((p) => {
+    const l = mainLink(p);
+    return `<li><a href="${esc(l.href)}"${linkAttrs(l.href)}><strong>${esc(fullName(p))}</strong><span class="work__what">${esc(p.category)}</span><span class="work__host">${esc(host(l.href))}${ARROW}</span>${NEW_TAB}</a></li>`;
   }).join('');
 }
 
-// Glass tags beside the hero phone, one per product: "<name> / Live · <site>".
-export function heroTags() {
-  return SITE.products.map((p, i) => {
-    const primary = p.links.find((l) => l.primary) || p.links[0];
-    const host = new URL(primary.href).host.replace(/^www\./, '');
-    return `<p class="tag tag--${i + 1} tag--${p.id}"><span class="tag__node" aria-hidden="true"></span><span><strong>${esc(p.byline ? `${p.name} ${p.byline}` : p.name)}</strong><span class="tag__sub">Live · ${esc(host)}</span></span></p>`;
-  }).join('\n                    ');
+const picture = (s, eager) =>
+  `<img src="${s.src}.webp" srcset="${s.src}-800.webp 800w, ${s.src}.webp 1600w" sizes="(min-width: 1000px) 62vw, 92vw" alt="${esc(s.alt)}" width="1600" height="900" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+
+/** One case per product: the problem, what was built, its screens (tabs), and what it does. */
+export function products() {
+  return SITE.products.map((p) => {
+    const id = `product-${p.id}`;
+    const others = p.links.filter((l) => l !== mainLink(p));
+    return `
+        <article class="case case--${p.id}" id="${id}" aria-labelledby="${id}-name">
+          <header class="case__head">
+            <img class="case__logo" src="${p.logo}" alt="" width="64" height="64" decoding="async">
+            <h3 class="case__name" id="${id}-name">${esc(p.name)}${p.byline ? ` <span>${esc(p.byline)}</span>` : ''}</h3>
+          </header>
+          <div class="case__why">
+            <h4>The problem</h4>
+            <p>${esc(p.problem)}</p>
+          </div>
+          <div class="case__built">
+            <h4>What we built</h4>
+            <p>${esc(p.summary)}</p>
+            <p class="case__links">
+              <a class="button" href="${esc(mainLink(p).href)}"${linkAttrs(mainLink(p).href)}>${esc(mainLink(p).label)}${ARROW}${NEW_TAB}</a>
+              ${others.map((l) => `<a class="link" href="${esc(l.href)}"${linkAttrs(l.href)}>${esc(l.label)}${ARROW}${NEW_TAB}</a>`).join('')}
+            </p>
+          </div>
+          <div class="viewer" data-viewer>
+            <div class="viewer__tabs" role="tablist" aria-label="${esc(fullName(p))} screens" aria-orientation="vertical">
+              ${p.screens.map((s, i) => `<button type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-screen-${i}" aria-selected="${i === 0}"${i === 0 ? '' : ' tabindex="-1"'}><strong>${esc(s.label)}</strong><span>${esc(s.text)}</span></button>`).join('')}
+            </div>
+            <div class="slab"><div class="slab__face">
+              ${p.screens.map((s, i) => `<figure role="tabpanel" id="${id}-screen-${i}" aria-labelledby="${id}-tab-${i}"${i === 0 ? ' class="is-open"' : ''}>${picture(s)}<figcaption>${esc(s.text)}</figcaption></figure>`).join('')}
+            </div></div>
+            <p class="viewer__caption" aria-hidden="true">${esc(p.screens[0].text)}</p>
+          </div>
+          <dl class="case__does">
+            ${p.capabilities.map((c) => `<div><dt>${esc(c.title)}</dt><dd>${esc(c.text)}</dd></div>`).join('')}
+          </dl>
+        </article>`;
+  }).join('');
 }
 
-export function contact() {
-  return `<a class="btn-modern btn-modern--light" href="mailto:${esc(SITE.email)}"><span class="btn-modern__small">Write to us</span><span class="btn-modern__big">${esc(SITE.email)}</span></a>`;
-}
+export const email = () => esc(SITE.email);
 
 export function footerLinks() {
-  const p = SITE.products.map((x) => { const l = x.links.find((y) => y.primary) || x.links[0]; return `<a href="${esc(l.href)}"${linkAttrs(l.href)}>${esc(x.name)}<span class="sr-only"> (opens in a new tab)</span></a>`; });
-  return [`<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`, ...p, `<a href="#main">Top ↑</a>`].join('');
+  return SITE.products.map((p) => { const l = mainLink(p); return `<li><a href="${esc(l.href)}"${linkAttrs(l.href)}>${esc(fullName(p))}${NEW_TAB}</a></li>`; }).join('');
 }
-
-
-
 
 export const year = () => String(new Date().getFullYear());
