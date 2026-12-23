@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { works } from '../src/model/site.js';
+import { compose } from '../src/model/relief.js';
+import { SOLIDS } from '../src/model/solids.js';
+import { HERO, APPROACH, CONTACT } from '../src/model/scenes.js';
 
 function collectErrors(page) {
   const errors = [];
@@ -8,8 +12,8 @@ function collectErrors(page) {
 }
 const scrollTo = (page, selector) =>
   page.evaluate((s) => window.scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY, behavior: 'instant' }), selector);
-const shadow = (page, name) => page.locator(`[data-model="${name}"] [data-shadow]`).getAttribute('d');
-const shown = (page) => page.locator('[data-model="approach"] [data-solid]').evaluateAll((all) => all.filter((g) => g.style.visibility !== 'hidden').length);
+const shadow = (page, name) => page.locator(`[data-model="${name}"] [data-k="shadow"]`).getAttribute('d');
+const shown = (page) => page.locator('[data-model="approach"] [data-k^="top-"]').evaluateAll((all) => all.filter((p) => p.getAttribute('d')).length);
 
 test.describe('layout', () => {
   for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
@@ -36,9 +40,8 @@ test.describe('layout', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const gap = await page.evaluate(() => {
-        const left = document.querySelector('[data-model="hero"] [data-solid]').ownerSVGElement.querySelectorAll('[data-top]');
-        const x = Math.min(...[...left].map((t) => t.getBoundingClientRect().left));
-        const right = Math.max(...[...document.querySelectorAll('.hero__text h1 span, .hero__text p, .work a > *')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; }));
+        const x = document.querySelector('[data-model="hero"] [data-k="stores-frame"]').getBoundingClientRect().left;
+        const right = Math.max(...[...document.querySelectorAll('.hero__text h1 span, .hero__text p, .hero__actions a')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; }));
         return x - right;
       });
       expect(gap, `${width}x${height}`).toBeGreaterThan(8);
@@ -65,7 +68,8 @@ test.describe('content and links', () => {
       await expect(link).toHaveAttribute('href', href);
       await expect(link).toHaveAttribute('rel', /noopener/);
     }
-    await expect(page.locator('.work a')).toHaveCount(2);
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'Start a project' })).toHaveAttribute('href', '#contact');
+    await expect(page.locator('.hero__actions').getByRole('link', { name: 'See our work' })).toHaveAttribute('href', '#products');
   });
 
   test('every product image loads', async ({ page }) => {
@@ -111,6 +115,32 @@ test.describe('product screens', () => {
     await viewer.getByRole('tab', { name: /^Gifts/ }).click();
     await expect(viewer.locator('.viewer__caption')).toBeVisible();
     await expect(viewer.locator('.viewer__caption')).toHaveText(/occasion and the date/);
+  });
+});
+
+test.describe('the building site', () => {
+  test('the crane moves smoothly, sets both facets down and never leaves a broken frame', () => {
+    const full = SOLIDS.map(() => 1);
+    let last = null;
+    for (let t = 0; t < 130; t += 0.05) {
+      const w = works(t);
+      if (last) expect(Math.hypot(w.hook[0] - last.hook[0], w.hook[1] - last.hook[1], w.z - last.z), `t=${t.toFixed(2)}`).toBeLessThan(18);
+      for (const i of Object.keys({ ...last?.moved, ...w.moved })) {
+        const [a, b] = [last?.moved[i], w.moved[i]].map((m) => m || { dx: 0, dy: 0, z: 0 });
+        if (last) expect(Math.hypot(a.dx - b.dx, a.dy - b.dy, a.z - b.z), `facet ${i} at t=${t.toFixed(2)}`).toBeLessThan(18);
+      }
+      last = w;
+    }
+    expect(works(32.2).moved).toEqual({});
+    for (const scene of [HERO, APPROACH, CONTACT]) for (let t = 0; t < 130; t += 1.3) {
+      for (const [k, { d }] of Object.entries(compose(scene, { sun: [1.4, 0.6], heights: full, t }))) expect(d, `${k} at ${t}`).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  });
+  test('the crew is at work in the hero', async ({ page }) => {
+    await page.goto('/');
+    const limbs = () => page.locator('[data-model="hero"] [data-k="builders-limb"]').getAttribute('d');
+    const a = await limbs();
+    await expect.poll(limbs).not.toBe(a);
   });
 });
 
@@ -177,7 +207,7 @@ test('reduced motion: the picture holds still', async ({ browser }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await page.waitForTimeout(400);
-  const walkers = () => page.locator('[data-model="hero"] [data-person]').evaluateAll((all) => all.map((g) => g.getAttribute('transform')).join());
+  const walkers = () => page.locator('[data-model="hero"] [data-k="builders-limb"]').getAttribute('d');
   const [a, s] = [await walkers(), await shadow(page, 'hero')];
   await page.mouse.move(300, 300);
   await page.waitForTimeout(500);

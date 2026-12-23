@@ -22,15 +22,19 @@
 
     <main id="main" tabindex="-1">
       <!-- The sun crosses the page once. Hero is morning, products are day, contact is dusk.
+           The K is a building site: a crew works on it for as long as the page is open.
            The models are drawn at build time (src/model/) and come alive in src/main.js. -->
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="wrap hero__grid">
           <div class="hero__text">
             <h1 id="hero-title"><span>Find the problem.</span> <span>Build the thing that&nbsp;matters.</span></h1>
-            <p>KARVON is an independent product studio. We don't build for clients. Every product starts as a problem we chose to solve, and stays ours to ship and keep improving.</p>
+            <p>We turn stubborn problems into products people use. For our clients, and for ourselves.</p>
+            <div class="hero__actions">
+              <a class="button" href="#contact">Start a project</a>
+              <a class="link" href="#products">See our work</a>
+            </div>
           </div>
           <div class="hero__model" data-model="hero"><!--@heroModel--></div>
-          <ul class="work" aria-label="Our products"><!--@heroProducts--></ul>
         </div>
       </section>
 
@@ -38,7 +42,7 @@
         <div class="wrap">
           <div class="products__head">
             <h2 id="products-title">Two products, both&nbsp;live.</h2>
-            <p>Each started as a problem we chose to solve. We still run and improve them.</p>
+            <p>Each started as a problem worth solving. We still run and improve both.</p>
           </div>
           <!--@products-->
         </div>

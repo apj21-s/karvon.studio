@@ -21,7 +21,7 @@ const models = {
 for (const m of Object.values(models)) {
   m.section = m.el.closest('section');
   m.svg = m.el.querySelector('svg');
-  m.view = bindModel(m.svg, m.scene.walk);
+  m.view = bindModel(m.svg, m.scene);
   m.sun = m.scene.sun;
   m.seen = false;
 }
@@ -42,14 +42,22 @@ function lightSlabs() {
   }
 }
 
-/* Approach: the first stage shows the plan, the second raises the building, the third opens it. */
-const visitors = models.approach.view.crowd;
+/* Approach: surveyors on the plan, builders raising the K, then the people it was built for. */
 function approachState() {
   const mid = innerHeight * (innerWidth < 1000 ? 0.72 : 0.5);
   const at = (i) => { const r = stages[i].getBoundingClientRect(); return (mid - r.top) / r.height; };
   const built = clamp((at(1) + 0.18) / 0.95);
   const open = clamp((at(2) + 0.05) / 0.35);
   return { built: still ? Math.round(built) : built, open };
+}
+function drawApproach(a) {
+  if (!dirty) return a.view.draw({ t: clock });
+  const { built, open } = approachState();
+  const building = Math.min(clamp(built / 0.08), 1 - open);
+  a.view.fade('survey', 1 - clamp(built / 0.08));
+  for (const part of ['stores', 'ground', 'roof', 'crane']) a.view.fade(part, building);
+  a.view.fade('visitors', open);
+  a.view.draw({ t: clock, heights: raised(built), sun: lerp2([0.9, 0.62], [-1.3, 0.62], passage(a.section)) });
 }
 
 /* Hero: the pointer carries the sun. */
@@ -82,24 +90,11 @@ function frame(now) {
   const { hero: h, approach: a, contact: c } = models;
   if (h.seen) {
     const target = heroTarget();
-    const settled = near(h.sun, target);
-    if (!settled) h.sun = lerp2(h.sun, target, follow);
-    if (!settled || dirty) h.view.set(h.sun);
-    h.view.walk(clock);
+    if (!near(h.sun, target)) h.sun = lerp2(h.sun, target, follow);
+    h.view.draw({ t: clock, sun: h.sun });
   }
-  if (a.seen) {
-    if (dirty) {
-      const s = approachState();
-      a.view.set(lerp2([0.9, 0.62], [-1.3, 0.62], passage(a.section)), raised(s.built));
-      visitors.forEach(({ g }) => (g.style.opacity = s.open));
-      a.svg.querySelector('[data-shades]').style.opacity = s.open;
-    }
-    a.view.walk(clock);
-  }
-  if (c.seen) {
-    if (dirty) c.view.set(lerp2([-1.1, 0.6], SUN_CONTACT, easeOut(clamp(passage(c.el) * 1.7))));
-    c.view.walk(clock);
-  }
+  if (a.seen) drawApproach(a);
+  if (c.seen) c.view.draw({ t: clock, ...(dirty && { sun: lerp2([-1.1, 0.6], SUN_CONTACT, easeOut(clamp(passage(c.el) * 1.7))) }) });
   if (dirty) lightSlabs();
   dirty = false;
   if (!still && Object.values(models).some((m) => m.seen)) request();

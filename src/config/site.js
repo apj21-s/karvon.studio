@@ -13,7 +13,7 @@ export const SITE = {
 
   title: 'KARVON.STUDIO',
   description:
-    'KARVON.STUDIO is an independent product studio. We choose problems worth solving, build the products that solve them, and keep running them. ACEIIIT and Artora by June are live.',
+    'KARVON.STUDIO is an independent product studio. We turn stubborn problems into products people use, for our clients and for ourselves. ACEIIIT and Artora by June are live.',
   themeColor: '#5E7285',
 
   // Products are rendered from this list, in this order (src/config/render.js).

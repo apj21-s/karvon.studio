@@ -65,8 +65,8 @@ const og = `
 <div style="position:relative;width:1200px;height:630px;background:#5E7285;color:#F7F5F0;overflow:hidden;font-family:S">
   <svg viewBox="${WORDMARK.viewBox}" style="position:absolute;left:64px;top:62px;height:20px"><path d="${WORDMARK.d}" fill="#F7F5F0"/></svg>
   <div style="position:absolute;left:62px;top:236px;font-weight:600;font-size:76px;line-height:0.98;letter-spacing:-0.038em">Find the problem.<br>Build the thing<br>that matters.</div>
-  <div style="position:absolute;left:64px;bottom:58px;font-size:25px">An independent product studio</div>
-  <div style="position:absolute;left:728px;top:22px;width:424px">${modelSVG({ ...HERO, sun: SUN_HERO }).replace('<svg ', '<svg style="overflow:visible" ')}</div>
+  <div style="position:absolute;left:64px;bottom:58px;font-size:25px">Products for our clients, and for ourselves</div>
+  <div style="position:absolute;left:728px;top:22px;width:424px">${modelSVG(HERO, { sun: SUN_HERO, t: 37 }).replace('<svg ', '<svg style="overflow:visible" ')}</div>
 </div>`;
 await shot(og, 1200, 630, pub('og-image.png'));
 await browser.close();

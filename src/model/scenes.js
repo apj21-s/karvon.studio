@@ -1,23 +1,29 @@
 // Where each model stands, shared by the build (first picture) and src/main.js (live).
 // sun = how far a shadow falls on the ground per unit of height: [right, down].
-import { SOLIDS } from './relief.js';
+import { SOLIDS } from './solids.js';
+import { works, swing, heroStores, heroCrew, yardCrew, surveyCrew, groundStores, groundCrew, roofCrew, visitors, homeward } from './site.js';
 
 // The sun crosses the page once: low in the east at the top, low in the west at the contact.
 export const SUN_LOW = [2.9, 0.42]; // first frame, just after sunrise
 export const SUN_HERO = [1.62, 0.62];
 export const SUN_CONTACT = [-2.5, 0.5];
 
+// crews: who is on site (src/model/site.js). works: what the crane does.
 export const HERO = {
-  theme: 'morning', sun: SUN_LOW, viewBox: '-20 -210 1240 1590',
-  walk: { n: 7, y: 1262, from: -2100, to: 1700, start: 120, speed: 34 },
+  theme: 'morning', sun: SUN_LOW, viewBox: '-20 -210 1330 1590',
+  works, pending: ['cubeMid', 'cubeTop'],
+  crews: { stores: { draw: heroStores }, builders: { draw: heroCrew }, yard: { draw: yardCrew } },
 };
 export const APPROACH = {
-  theme: 'day', sun: [-0.9, 0.62], viewBox: '-120 -210 1260 1590', plan: true,
-  walk: { n: 6, y: 1262, from: -900, to: 1900, start: 180, speed: -34 },
+  theme: 'day', sun: [-0.9, 0.62], viewBox: '-120 -210 1440 1590', plan: true,
+  works: swing,
+  crews: {
+    survey: { draw: surveyCrew }, stores: { draw: groundStores }, ground: { draw: groundCrew }, roof: { draw: roofCrew, colours: { person: '#f7f5f0' } }, visitors: { draw: visitors },
+  },
 };
 export const CONTACT = {
   theme: 'dusk', sun: SUN_CONTACT, viewBox: '-120 -210 1140 1540',
-  walk: { n: 5, y: 1230, from: -2400, to: 1500, start: -420, speed: -34 },
+  crews: { homeward: { draw: homeward } },
 };
 
 /** Building order for the approach drawing: walls and stem first, the cube last. */

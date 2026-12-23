@@ -12,7 +12,8 @@ npm test               # Playwright smoke tests (uses your installed Google Chro
 ```
 
 The page has one idea: the KARVON mark stands on it as an architectural model, and scrolling moves the
-sun. The hero is morning (slate), the products are day (off-white), the approach raises the building from
+sun. The hero is morning (slate), with a crew building the K: carriers, a scaffold and a tower crane that
+lifts the last facets in, the products are day (off-white), the approach raises the building from
 its plan, and the contact is dusk (ochre). Screens of the products are slabs that cast the same shadow.
 It scrolls normally, has no loader, and is fully readable without JavaScript or with reduced motion.
 
@@ -23,7 +24,8 @@ It scrolls normally, has no loader, and is fully readable without JavaScript or 
 | All content, links, contact email, products | `src/config/site.js` |
 | Page markup (static, filled from the config at build time) | `index.html`, `src/config/render.js`, `vite.config.js` |
 | Styles (brand tokens first) | `src/styles/site.css` |
-| The model: geometry and drawing, live view, camera and sun settings | `src/model/relief.js`, `view.js`, `scenes.js` |
+| The model: solids, drawing, live view, scene settings | `src/model/solids.js`, `relief.js`, `view.js`, `scenes.js` |
+| The building site: people and tools; who works where and the crane's timetable | `src/model/crew.js`, `site.js` |
 | Scroll, pointer, tabs, copy button | `src/main.js` |
 | Traced KARVON mark (polygon data, single source for SVG, model and icons) | `src/intro/mark-geometry.js`, `public/brand/` |
 | Product screens (1600x900, plus an 800 px copy each) | `public/products/screens/` |
