@@ -60,7 +60,6 @@ export function headMeta() {
 
 const ARROW = '<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
-const host = (href) => new URL(href).host.replace(/^www\./, '');
 const fullName = (p) => (p.byline ? `${p.name} ${p.byline}` : p.name);
 const mainLink = (p) => p.links.find((l) => l.primary) || p.links[0];
 
@@ -71,14 +70,6 @@ export const lockup = () =>
 export const heroModel = () => modelSVG(HERO);
 export const approachModel = () => modelSVG(APPROACH);
 export const contactModel = () => modelSVG(CONTACT);
-
-/** The two products under the hero text, as plain links. */
-export function heroProducts() {
-  return SITE.products.map((p) => {
-    const l = mainLink(p);
-    return `<li><a href="${esc(l.href)}"${linkAttrs(l.href)}><strong>${esc(fullName(p))}</strong><span class="work__what">${esc(p.category)}</span><span class="work__host">${esc(host(l.href))}${ARROW}</span>${NEW_TAB}</a></li>`;
-  }).join('');
-}
 
 const picture = (s, eager) =>
   `<img src="${s.src}.webp" srcset="${s.src}-800.webp 800w, ${s.src}.webp 1600w" sizes="(min-width: 1000px) 62vw, 92vw" alt="${esc(s.alt)}" width="1600" height="900" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;

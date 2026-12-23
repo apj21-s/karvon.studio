@@ -4,12 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!--@head-->
-    <script>document.documentElement.classList.add('js');</script>
+    <script>
+      // .live: the 3D building site. Without WebGL 2, with reduced motion, with data saving on or with ?flat the drawn models stay.
+      (function (c) { c.add('js'); if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData) && !/[?&]flat\b/.test(location.search)) c.add('live'); })(document.documentElement.classList);
+    </script>
     <link rel="stylesheet" href="./src/styles/site.css">
+    <link rel="stylesheet" href="./src/styles/live.css">
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <canvas class="world" data-world aria-hidden="true"></canvas>
+    <div class="mist mist--left" data-mist="left" aria-hidden="true"></div>
+    <div class="mist mist--right" data-mist="right" aria-hidden="true"></div>
+    <button type="button" class="still" data-still aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="still__pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="still__play" d="M6 3.5 16 10 6 16.5z"/></svg></button>
 
     <header class="top wrap">
       <a class="lockup" href="#top" aria-label="KARVON STUDIO, top of page"><!--@lockup--></a>
@@ -21,24 +29,29 @@
     </header>
 
     <main id="main" tabindex="-1">
-      <!-- The sun crosses the page once. Hero is morning, products are day, contact is dusk.
-           The models are drawn at build time (src/model/) and come alive in src/main.js. -->
+      <!-- One building site, one unbroken camera move, one day: morning, noon, late gold, night shift (src/world/).
+           The [data-model] drawings are the version without WebGL or with reduced motion (src/model/, src/flat.js). -->
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="wrap hero__grid">
           <div class="hero__text">
             <h1 id="hero-title"><span>Find the problem.</span> <span>Build the thing that&nbsp;matters.</span></h1>
-            <p>KARVON is an independent product studio. We don't build for clients. Every product starts as a problem we chose to solve, and stays ours to ship and keep improving.</p>
+            <p>We turn stubborn problems into products people use. For our clients, and for ourselves.</p>
+            <div class="hero__actions">
+              <a class="button" href="#contact">Start a project</a>
+              <a class="link" href="#products">See our work</a>
+            </div>
           </div>
           <div class="hero__model" data-model="hero"><!--@heroModel--></div>
-          <ul class="work" aria-label="Our products"><!--@heroProducts--></ul>
         </div>
       </section>
+
+      <div class="flight" data-flight aria-hidden="true"></div>
 
       <section class="products" id="products" aria-labelledby="products-title">
         <div class="wrap">
           <div class="products__head">
             <h2 id="products-title">Two products, both&nbsp;live.</h2>
-            <p>Each started as a problem we chose to solve. We still run and improve them.</p>
+            <p>Each started as a problem worth solving. We still run and improve both.</p>
           </div>
           <!--@products-->
         </div>
@@ -50,7 +63,7 @@
           <div class="approach__grid">
             <div class="approach__model" data-model="approach"><!--@approachModel--></div>
             <ol class="stages">
-              <li class="stage">
+              <li class="stage"><div class="stage__text">
                 <h3>Discover</h3>
                 <p>Investigate the problem before committing to a solution.</p>
                 <ul>
@@ -59,8 +72,8 @@
                   <li>The constraints underneath the problem</li>
                   <li>Where real improvement is possible</li>
                 </ul>
-              </li>
-              <li class="stage">
+              </div></li>
+              <li class="stage"><div class="stage__text">
                 <h3>Engineer</h3>
                 <p>Turn the validated problem into a reliable product.</p>
                 <ul>
@@ -69,8 +82,8 @@
                   <li>Usability and performance</li>
                   <li>Security and maintainability</li>
                 </ul>
-              </li>
-              <li class="stage">
+              </div></li>
+              <li class="stage"><div class="stage__text">
                 <h3>Launch</h3>
                 <p>Put the product in the hands of real users.</p>
                 <ul>
@@ -79,7 +92,7 @@
                   <li>Improve the experience continuously</li>
                   <li>Keep developing the product</li>
                 </ul>
-              </li>
+              </div></li>
             </ol>
           </div>
         </div>

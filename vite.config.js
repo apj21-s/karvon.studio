@@ -9,7 +9,6 @@ function siteHtml() {
     head: R.headMeta,
     lockup: R.lockup,
     heroModel: R.heroModel,
-    heroProducts: R.heroProducts,
     products: R.products,
     approachModel: R.approachModel,
     contactModel: R.contactModel,

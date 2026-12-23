@@ -15,7 +15,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173/',
-    reuseExistingServer: false,
+    // REUSE_SERVER=1 when a preview server is already up, so parts of the suite can run side by side
+    reuseExistingServer: Boolean(process.env.REUSE_SERVER),
     timeout: 60_000,
   },
 });
